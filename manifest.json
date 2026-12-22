@@ -1,0 +1,17 @@
+{
+  "name": "LUMORA Smart Home",
+  "short_name": "LUMORA",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0d111b",
+  "theme_color": "#10131c",
+  "description": "ระบบควบคุมบ้านอัจฉริยะ LUMORA",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

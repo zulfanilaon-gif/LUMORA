@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="th">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#10131c">
+  <meta name="description" content="LUMORA Smart Home Control">
+  <title>LUMORA | Smart Home</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-mark">L</div>
+        <div>
+          <div class="brand-name">LUMORA</div>
+          <div class="brand-caption">SMART HOME CONTROL</div>
+        </div>
+      </div>
+      <nav class="navigation" aria-label="เมนูหลัก">
+        <button class="nav-item active" data-page="dashboard"><span>⌂</span>หน้าหลัก</button>
+        <button class="nav-item" data-page="devices"><span>▦</span>ควบคุมอุปกรณ์</button>
+        <button class="nav-item" data-page="climate"><span>◉</span>อุณหภูมิและความชื้น</button>
+        <button class="nav-item" data-page="schedule"><span>◷</span>ตั้งเวลา</button>
+        <button class="nav-item" data-page="history"><span>≡</span>ประวัติการใช้งาน</button>
+        <button class="nav-item" data-page="ai"><span>✧</span>AI ผู้ช่วย</button>
+      </nav>
+      <div class="sidebar-bottom"><button class="nav-item" data-page="settings"><span>⚙</span>ตั้งค่า</button>
+        <div class="sidebar-note">LUMORA · Smart Living</div>
+      </div>
+    </aside>
+    <main class="main-content">
+      <header class="topbar"><button class="mobile-menu" id="mobileMenu" aria-label="เปิดเมนู">☰</button>
+        <div class="page-heading">
+          <h1 id="pageTitle">แดชบอร์ด</h1>
+          <p id="pageSubtitle">ภาพรวมระบบบ้านอัจฉริยะของคุณ</p>
+        </div>
+        <div class="connection-pill"><span class="status-dot" id="statusDot"></span><span
+            id="connectionLabel">ยังไม่ได้เชื่อมต่อ</span></div>
+      </header>
+
+      <section class="page active-page" id="page-dashboard">
+        <div class="hero-card">
+          <div class="hero-copy"><span class="eyebrow">SMART HOME SYSTEM</span>
+            <h2>ควบคุมบ้านของคุณ<br>ได้ง่ายขึ้นในทุกวัน</h2>
+            <p>จัดการอุปกรณ์และตรวจสอบสภาพแวดล้อมภายในบ้านได้ในที่เดียว</p><button class="primary-btn"
+              data-go="devices">ไปยังอุปกรณ์ <span>→</span></button>
+          </div>
+          <div class="hero-orbit">
+            <div class="orbit orbit-one"></div>
+            <div class="orbit orbit-two"></div>
+            <div class="house-icon">⌂</div><span class="orbit-dot dot-one"></span><span
+              class="orbit-dot dot-two"></span>
+          </div>
+        </div>
+        <div class="section-heading">
+          <div>
+            <h2>ภาพรวมระบบ</h2>
+            <p>ข้อมูลล่าสุดจากบ้านจำลอง</p>
+          </div><span class="live-tag"><i></i> LIVE DATA</span>
+        </div>
+        <div class="stats-grid">
+          <article class="stat-card">
+            <div class="stat-top"><span>อุณหภูมิ</span><span class="stat-icon">♨</span></div>
+            <div class="stat-value" id="temperatureValue">--<small>°C</small></div>
+            <p id="temperatureHint">รอข้อมูลจากเซนเซอร์</p>
+          </article>
+          <article class="stat-card">
+            <div class="stat-top"><span>ความชื้น</span><span class="stat-icon">◌</span></div>
+            <div class="stat-value" id="humidityValue">--<small>%</small></div>
+            <p id="humidityHint">รอข้อมูลจากเซนเซอร์</p>
+          </article>
+          <article class="stat-card">
+            <div class="stat-top"><span>อุปกรณ์ที่ทำงาน</span><span class="stat-icon">⌁</span></div>
+            <div class="stat-value" id="deviceCount">0<small> / 7</small></div>
+            <p>อุปกรณ์ที่กำลังทำงาน</p>
+          </article>
+        </div>
+        <div class="content-card overview-card">
+          <div>
+            <h3>เริ่มต้นใช้งาน LUMORA</h3>
+            <p>ไปที่เมนูตั้งค่าเพื่อกรอกข้อมูล EMQX Cloud และเชื่อมต่อกับบอร์ด ESP32</p>
+          </div><button class="secondary-btn" data-go="settings">ตั้งค่าการเชื่อมต่อ</button>
+        </div>
+      </section>
+
+      <section class="page" id="page-devices">
+        <div class="section-heading">
+          <div>
+            <h2>ควบคุมอุปกรณ์แยกตามห้อง</h2>
+            <p>เลือกเปิดหรือปิดอุปกรณ์ภายในแต่ละห้อง</p>
+          </div>
+        </div>
+        <div class="room-grid">
+          <article class="room-card">
+            <div class="room-heading">
+              <div class="room-icon">🛋️</div>
+              <div>
+                <h3>ห้องนั่งเล่น</h3>
+                <p>อุปกรณ์ภายในห้องนั่งเล่น</p>
+              </div>
+            </div>
+            <div class="room-devices" id="room-living"></div>
+          </article>
+          <article class="room-card">
+            <div class="room-heading">
+              <div class="room-icon">🛏️</div>
+              <div>
+                <h3>ห้องนอน</h3>
+                <p>อุปกรณ์ภายในห้องนอน</p>
+              </div>
+            </div>
+            <div class="room-devices" id="room-bedroom"></div>
+          </article>
+          <article class="room-card">
+            <div class="room-heading">
+              <div class="room-icon">🍳</div>
+              <div>
+                <h3>ห้องครัว</h3>
+                <p>อุปกรณ์ภายในห้องครัว</p>
+              </div>
+            </div>
+            <div class="room-devices" id="room-kitchen"></div>
+          </article>
+          <article class="room-card">
+            <div class="room-heading">
+              <div class="room-icon">🚿</div>
+              <div>
+                <h3>ห้องน้ำ</h3>
+                <p>อุปกรณ์ภายในห้องน้ำ</p>
+              </div>
+            </div>
+            <div class="room-devices" id="room-bathroom"></div>
+          </article>
+        </div>
+      </section>
+
+      <section class="page" id="page-climate">
+        <div class="section-heading">
+          <div>
+            <h2>อุณหภูมิและความชื้น</h2>
+            <p>ข้อมูลจากเซนเซอร์ DHT22 พร้อมตั้งค่าการทำงานอัตโนมัติ</p>
+          </div><span class="live-tag"><i></i> LIVE DATA</span>
+        </div>
+        <div class="stats-grid sensor-stats">
+          <article class="stat-card">
+            <div class="stat-top"><span>อุณหภูมิปัจจุบัน</span><span class="stat-icon">♨</span></div>
+            <div class="stat-value" id="sensorTemperature">--<small>°C</small></div>
+            <p>ข้อมูลล่าสุดจาก DHT22</p>
+          </article>
+          <article class="stat-card">
+            <div class="stat-top"><span>ความชื้นสัมพัทธ์</span><span class="stat-icon">◌</span></div>
+            <div class="stat-value" id="sensorHumidity">--<small>%</small></div>
+            <p>ข้อมูลล่าสุดจาก DHT22</p>
+          </article>
+        </div>
+        <div class="section-heading automation-heading">
+          <div>
+            <h2>ระบบอัตโนมัติ</h2>
+            <p>กำหนดอุณหภูมิเป้าหมายสำหรับการทำงานอัตโนมัติ</p>
+          </div>
+        </div>
+        <div class="content-card automation-card">
+          <div class="automation-row">
+            <div>
+              <h3>เปิดใช้งานระบบอัตโนมัติ</h3>
+              <p>กำหนดเงื่อนไขให้ระบบตอบสนองต่ออุณหภูมิ</p>
+            </div><label class="switch"><input type="checkbox" id="automationToggle"><span></span></label>
+          </div>
+          <div class="automation-settings"><label
+              class="field threshold-field"><span>อุณหภูมิที่ต้องการให้ระบบเริ่มทำงาน (°C)</span><input type="number"
+                id="targetTemperature" min="10" max="50" value="30"></label><button class="primary-btn"
+              id="saveAutomation">บันทึกการตั้งค่า</button></div>
+          <p class="form-status" id="automationStatus">ระบบอัตโนมัติยังไม่ได้เปิดใช้งาน</p>
+          <p class="hint-text">หมายเหตุ: การทำงานอัตโนมัติจริงต้องเพิ่มเงื่อนไขในโปรแกรม ESP32
+            ให้สอดคล้องกับค่าที่ตั้งไว้ด้วย</p>
+        </div>
+      </section>
+
+      <section class="page" id="page-schedule">
+        <div class="section-heading">
+          <div>
+            <h2>ตั้งเวลา</h2>
+            <p>กำหนดเวลาสั่งงานอุปกรณ์</p>
+          </div>
+        </div>
+        <div class="content-card">
+          <h3>เพิ่มรายการตั้งเวลา</h3>
+          <p class="muted">รายการตั้งเวลานี้จัดเก็บในหน้าแอปก่อน ยังไม่ได้ส่งตารางเวลาไปยัง ESP32</p>
+          <div class="form-grid schedule-form"><label class="field"><span>เวลา</span><input type="time"
+                id="scheduleTime"></label><label class="field"><span>อุปกรณ์</span><select id="scheduleDevice">
+                <option value="0">ไฟห้องนั่งเล่น</option>
+                <option value="1">ไฟห้องนอน</option>
+                <option value="2">ไฟห้องครัว</option>
+                <option value="3">ไฟห้องน้ำ</option>
+                <option value="4">พัดลมห้องนั่งเล่น</option>
+                <option value="5">พัดลมห้องนอน</option>
+                <option value="6">พัดลมห้องครัว</option>
+              </select></label><label class="field"><span>คำสั่ง</span><select id="scheduleAction">
+                <option value="true">เปิด</option>
+                <option value="false">ปิด</option>
+              </select></label></div><button class="primary-btn" id="addSchedule">เพิ่มตั้งเวลา</button>
+          <div id="scheduleList" class="schedule-list"></div>
+        </div>
+      </section>
+
+      <section class="page" id="page-history">
+        <div class="section-heading">
+          <div>
+            <h2>ประวัติการใช้งาน</h2>
+            <p>รายการเหตุการณ์ที่เกิดขึ้นในแอปนี้</p>
+          </div><button class="secondary-btn" id="exportCsv">ส่งออก CSV</button>
+        </div>
+        <div class="content-card">
+          <div class="history-table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>วันและเวลา</th>
+                  <th>รายการ</th>
+                  <th>รายละเอียด</th>
+                </tr>
+              </thead>
+              <tbody id="historyBody">
+                <tr>
+                  <td colspan="3" class="empty-row">ยังไม่มีประวัติการใช้งาน</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section class="page" id="page-ai">
+        <div class="section-heading">
+          <div>
+            <h2>AI ผู้ช่วย LUMORA</h2>
+            <p>ผู้ช่วยอัจฉริยะสำหรับจัดการบ้านจำลอง</p>
+          </div><span class="config-tag">AI ASSISTANT</span>
+        </div>
+        <div class="ai-hero">
+          <div class="ai-symbol">✧</div>
+          <div><span class="eyebrow">LUMORA INTELLIGENCE</span>
+            <h2>บ้านอัจฉริยะที่เข้าใจคุณมากขึ้น</h2>
+            <p>สอบถามข้อมูลระบบ ขอคำแนะนำ หรือสั่งงานอุปกรณ์ได้ โดยระบบจะให้คุณยืนยันก่อนส่งคำสั่งทุกครั้ง</p>
+          </div>
+        </div>
+        <div class="ai-feature-grid">
+          <article class="content-card ai-feature"><span>⌁</span>
+            <h3>ช่วยจัดการทุกส่วน</h3>
+            <p>สอบถามเกี่ยวกับอุปกรณ์ อุณหภูมิ ระบบอัตโนมัติ และการตั้งเวลา</p>
+          </article>
+          <article class="content-card ai-feature"><span>✓</span>
+            <h3>ยืนยันก่อนควบคุม</h3>
+            <p>ตรวจสอบคำสั่งเปิดหรือปิดอุปกรณ์ก่อนส่งไปยังระบบทุกครั้ง</p>
+          </article>
+          <article class="content-card ai-feature"><span>◉</span>
+            <h3>เข้าใจสถานะระบบ</h3>
+            <p>ใช้ข้อมูลการเชื่อมต่อ อุปกรณ์ และเซนเซอร์ที่แอปมีอยู่ประกอบการตอบ</p>
+          </article>
+        </div>
+        <div class="content-card ai-chat-launch">
+          <div>
+            <h3>พร้อมเริ่มสนทนาหรือยัง?</h3>
+            <p>กดปุ่มเพื่อเปิดหน้าสนทนา LUMORA AI แบบเต็มหน้าจอ</p>
+          </div>
+          <button class="primary-btn" type="button" id="openAiChat">เริ่มสนทนา <span>→</span></button>
+        </div>
+      </section>
+
+
+      <section class="page ai-chat-page" id="page-ai-chat">
+        <div class="standalone-chat-top">
+          <button class="secondary-btn chat-back-btn" type="button" id="backToAi">← กลับหน้า AI</button>
+          <button class="secondary-btn chat-home-btn" type="button" id="chatGoHome">⌂ หน้าหลัก</button>
+        </div>
+        <div class="standalone-chat-wrap">
+          <div class="standalone-chat-brand">
+            <div class="ai-symbol">✧</div>
+            <div>
+              <span class="eyebrow">LUMORA INTELLIGENCE</span>
+              <h2>สนทนากับ LUMORA AI</h2>
+              <p>ถามข้อมูลระบบ หรือพิมพ์คำสั่งควบคุมบ้านของคุณได้เลย</p>
+            </div>
+            <span class="ai-status"><i></i> พร้อมสนทนา</span>
+          </div>
+        <div class="content-card ai-chat-box">
+          <div class="ai-chat-heading">
+            <div><h3>สนทนากับ LUMORA AI</h3><p>ถามได้เลย เช่น “ตอนนี้อุณหภูมิเท่าไหร่” หรือ “เปิดไฟห้องนอน”</p></div>
+            <span class="ai-status"><i></i> พร้อมสนทนา</span>
+          </div>
+          <div id="aiMessages" class="ai-messages" role="log" aria-live="polite">
+            <div class="ai-message ai-message-bot"><span class="ai-avatar">✧</span><div class="ai-bubble">สวัสดีค่ะ ฉันคือ LUMORA AI มีอะไรให้ช่วยเกี่ยวกับระบบบ้านอัจฉริยะไหมคะ?</div></div>
+          </div>
+          <div id="aiPendingCommand" class="ai-pending-command" hidden></div>
+          <form id="aiChatForm" class="ai-chat-form">
+            <input id="aiInput" type="text" autocomplete="off" maxlength="500" placeholder="พิมพ์ข้อความถึง LUMORA AI..." aria-label="ข้อความถึง LUMORA AI">
+            <button id="aiSendBtn" class="primary-btn" type="submit">ส่งข้อความ</button>
+          </form>
+          <p class="ai-disclaimer">AI อาจตอบคลาดเคลื่อนได้ · การสั่งงานอุปกรณ์ต้องยืนยันก่อนเสมอ</p>
+        </div>
+        </div>
+      </section>
+      <section class="page" id="page-settings">
+        <div class="section-heading">
+          <div>
+            <h2>การเชื่อมต่อ MQTT</h2>
+            <p>กรอกข้อมูลสำหรับเชื่อมต่อกับ EMQX Cloud</p>
+          </div><span class="config-tag">CONNECTION</span>
+        </div>
+        <div class="content-card settings-card">
+          <div class="form-intro">
+            <div class="large-icon">⌁</div>
+            <div>
+              <h3>Broker Configuration</h3>
+              <p>ข้อมูลนี้ใช้เชื่อมต่อ LUMORA กับ MQTT Broker</p>
+            </div>
+          </div>
+          <form id="connectionForm" autocomplete="on">
+            <div class="form-grid">
+              <label class="field full"><span>Broker URL</span><input id="brokerUrl" type="text"
+                  placeholder="dce94410.ala.asia-southeast1.emqxsl.com" required spellcheck="false"><small>กรอกโดเมน
+                  Broker หรือ URL แบบ wss:// ก็ได้</small></label>
+              <label class="field"><span>Port (WebSocket Secure)</span><input id="brokerPort" type="number" value="8084"
+                  min="1" max="65535" required></label>
+              <label class="field"><span>WebSocket Path</span><input id="brokerPath" type="text" value="/mqtt"
+                  required></label>
+              <label class="field"><span>Username</span><input id="mqttUsername" type="text"
+                  placeholder="ชื่อผู้ใช้ MQTT" required autocomplete="username"></label>
+              <label class="field"><span>Password</span><input id="mqttPassword" type="password"
+                  placeholder="รหัสผ่าน MQTT" required autocomplete="current-password"></label>
+            </div>
+            <div class="form-actions"><button class="primary-btn" type="submit"
+                id="connectBtn">เชื่อมต่อ</button><button class="secondary-btn" type="button"
+                id="disconnectBtn">ยกเลิกการเชื่อมต่อ</button></div>
+            <p class="form-status" id="formStatus" role="status">สถานะ: ยังไม่ได้เชื่อมต่อ</p>
+          </form>
+        </div>
+        <div class="content-card topic-card">
+          <h3>หัวข้อ MQTT ที่แอปใช้</h3>
+          <div class="topic-row"><span>รับข้อมูลเซนเซอร์</span><code>smart/room01/sensor</code></div>
+          <div class="topic-row"><span>รับสถานะอุปกรณ์</span><code>smart/room01/status</code></div>
+          <div class="topic-row"><span>ส่งคำสั่งควบคุม</span><code>smart/room01/control</code></div>
+        </div>
+        <div class="content-card notification-card">
+          <div class="section-heading"><div><h2>การแจ้งเตือน</h2><p>ตั้งค่าการแจ้งเตือนจาก LUMORA</p></div></div>
+          <label class="automation-row notification-option"><div><h3>เปิดการแจ้งเตือนบนอุปกรณ์นี้</h3><p>อนุญาตให้ LUMORA ส่งการแจ้งเตือนผ่านเบราว์เซอร์</p></div><input type="checkbox" id="pushEnabled"></label>
+          <label class="field threshold-field"><span>แจ้งเตือนเมื่ออุณหภูมิถึงหรือเกิน (°C)</span><input type="number" id="pushThreshold" min="10" max="50" value="30"></label>
+          <label class="automation-row notification-option"><div><h3>แจ้งเตือนอุณหภูมิ</h3><p>แจ้งหนึ่งครั้งเมื่ออุณหภูมิถึงเกณฑ์ และรอให้อุณหภูมิลดลงก่อนแจ้งซ้ำ</p></div><input type="checkbox" id="pushTempEnabled" checked></label>
+          <label class="automation-row notification-option"><div><h3>แจ้งเตือนการเชื่อมต่อ</h3><p>แจ้งเมื่อระบบได้รับเหตุการณ์เชื่อมต่อหรือขาดการเชื่อมต่อจากบอร์ด</p></div><input type="checkbox" id="pushConnectionEnabled" checked></label>
+          <button class="primary-btn" type="button" id="savePushSettings">บันทึกการแจ้งเตือน</button>
+          <p class="form-status" id="pushStatus" role="status">ยังไม่ได้เปิดใช้งานการแจ้งเตือน</p>
+        </div>
+        <div class="notice"><strong>ข้อควรรู้</strong>
+          <p>ข้อมูลการเชื่อมต่อจะเก็บไว้ในเบราว์เซอร์ของเครื่องนี้เท่านั้น
+            รหัสผ่านที่เก็บในเบราว์เซอร์ไม่เหมาะกับการเผยแพร่แอปต่อสาธารณะ</p>
+        </div>
+      </section>
+      <nav class="mobile-bottom-nav" id="mobileBottomNav" aria-label="เมนูหลักบนมือถือ"></nav>
+      <footer class="app-footer">LUMORA <span>·</span> Smart Home Control</footer>
+    </main>
+  </div>
+  <div class="toast" id="toast"></div>
+  <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
+  <script src="app.js"></script>
+  <script>if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('./service-worker.js').catch(console.error);</script>
+</body>
+
+</html>
