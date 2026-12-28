@@ -6,7 +6,8 @@
   const TOPICS = {
     sensor: "smart/room01/sensor",
     status: "smart/room01/status",
-    control: "smart/room01/control"
+    control: "smart/room01/control",
+    automation: "smart/room01/automation"
   };
   const deviceNames = ["ไฟห้องนั่งเล่น", "ไฟห้องนอน", "ไฟห้องครัว", "ไฟห้องน้ำ", "พัดลมห้องนั่งเล่น", "พัดลมห้องนอน", "พัดลมห้องครัว"];
   const deviceIcons = ["☼", "☼", "☼", "☼", "✺", "✺", "✺"];
@@ -192,6 +193,8 @@
       client = mqtt.connect(url, { clientId, username, password, clean: true, connectTimeout: 10000, reconnectPeriod: 3000, keepalive: 60 });
       client.on("connect", () => {
         setConnection("เชื่อมต่อแล้ว", "online"); toast("เชื่อมต่อ EMQX สำเร็จ");
+        const automation = readAutomation();
+        if (automation) publishAutomation({ ...automation, fans: Array.isArray(automation.fans) ? automation.fans : [4, 5, 6] });
         client.subscribe([TOPICS.sensor, TOPICS.status], (err) => {
           if (err) { console.error(err); toast("เชื่อมต่อได้ แต่สมัครรับข้อมูลไม่สำเร็จ"); }
           else log("เชื่อมต่อ MQTT", "รับข้อมูลเซนเซอร์และสถานะอุปกรณ์");
@@ -243,19 +246,53 @@
       log("ควบคุมอุปกรณ์", `${deviceNames[channel]}: ${state ? "เปิด" : "ปิด"}`);
     });
   });
-  $("saveAutomation").addEventListener("click", () => {
-    const setting = { enabled: $("automationToggle").checked, target: Number($("targetTemperature").value) };
-    localStorage.setItem("lumoraAutomation", JSON.stringify(setting));
+  // Automation settings: fan channel numbers match the device control page.
+  const autoFanChannels = [4, 5, 6];
+  function readAutomation() {
+    try { return JSON.parse(localStorage.getItem("lumoraAutomation") || "null"); }
+    catch (_) { return null; }
+  }
+  function showAutomationStatus(setting) {
+    const fans = setting.fans || autoFanChannels;
+    const names = fans.map(i => deviceNames[i]).join(", ");
     $("automationStatus").textContent = setting.enabled
-      ? `เปิดระบบอัตโนมัติแล้ว · ตั้งค่าไว้ที่ ${setting.target} °C (ต้องตั้งโปรแกรม ESP32 ให้รองรับ)`
+      ? `เปิดระบบอัตโนมัติ · ${setting.target} °C · ${names}`
       : "ปิดระบบอัตโนมัติแล้ว";
-    log("ตั้งค่าระบบอัตโนมัติ", setting.enabled ? `เปิดใช้งานที่ ${setting.target} °C` : "ปิดใช้งาน");
-    toast("บันทึกการตั้งค่าแล้ว");
+  }
+  function publishAutomation(setting) {
+    if (!client || !client.connected) return;
+    client.publish(TOPICS.automation, JSON.stringify(setting), { qos: 1, retain: true }, error => {
+      if (error) { console.error("ส่งค่าระบบอัตโนมัติไม่สำเร็จ", error); toast("ส่งค่าระบบอัตโนมัติไม่สำเร็จ"); }
+    });
+  }
+  $("saveAutomation").addEventListener("click", () => {
+    const setting = {
+      enabled: $("automationToggle").checked,
+      target: Number($("targetTemperature").value),
+      fans: autoFanChannels.filter(i => $("autoFan" + i).checked)
+    };
+    if (!$("targetTemperature").value || !Number.isFinite(setting.target) || setting.target < 10 || setting.target > 50) {
+      toast("กรุณากำหนดอุณหภูมิระหว่าง 10–50 °C"); return;
+    }
+    if (setting.enabled && !setting.fans.length) {
+      toast("กรุณาเลือกพัดลมอย่างน้อย 1 ตัว"); return;
+    }
+    localStorage.setItem("lumoraAutomation", JSON.stringify(setting));
+    showAutomationStatus(setting);
+    publishAutomation(setting);
+    log("ตั้งค่าระบบอัตโนมัติ", setting.enabled
+      ? `${setting.target} °C · ${setting.fans.map(i => deviceNames[i]).join(", ")}`
+      : "ปิดใช้งาน");
+    toast(client && client.connected ? "บันทึกและส่งค่าระบบอัตโนมัติแล้ว" : "บันทึกในอุปกรณ์นี้แล้ว · รอเชื่อมต่อ MQTT");
   });
-  try {
-    const a = JSON.parse(localStorage.getItem("lumoraAutomation") || "null");
-    if (a) { $("automationToggle").checked = !!a.enabled; $("targetTemperature").value = a.target ?? 30; $("automationStatus").textContent = a.enabled ? `เปิดระบบอัตโนมัติแล้ว · ตั้งค่าไว้ที่ ${a.target} °C` : "ปิดระบบอัตโนมัติแล้ว"; }
-  } catch (e) { }
+  const savedAutomation = readAutomation();
+  if (savedAutomation) {
+    $("automationToggle").checked = !!savedAutomation.enabled;
+    $("targetTemperature").value = savedAutomation.target ?? 30;
+    const fans = Array.isArray(savedAutomation.fans) ? savedAutomation.fans : autoFanChannels;
+    autoFanChannels.forEach(i => { $("autoFan" + i).checked = fans.includes(i); });
+    showAutomationStatus({ ...savedAutomation, fans });
+  }
   $("addSchedule").addEventListener("click", () => {
     const time = $("scheduleTime").value, device = Number($("scheduleDevice").value), action = $("scheduleAction").value;
     if (!time) { toast("เลือกเวลาก่อน"); return; }

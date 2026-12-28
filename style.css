@@ -1254,3 +1254,9 @@ button:disabled {
   .mobile-bottom-nav .nav-item span { width:auto; font-size:18px; line-height:1.1; }
   .mobile-bottom-nav .nav-item.active { box-shadow:inset 0 -2px var(--accent); background:#252c43; }
 }
+
+/* Fan selection in the automation card */
+.automation-fans { margin: 18px 0; }
+.automation-fans h3 { margin: 0 0 6px; }
+.automation-fan-option { display: flex; align-items: center; gap: 10px; padding: 9px 0; cursor: pointer; }
+.automation-fan-option input { width: 18px; height: 18px; accent-color: #9b7bff; }

@@ -172,6 +172,13 @@
               <p>กำหนดเงื่อนไขให้ระบบตอบสนองต่ออุณหภูมิ</p>
             </div><label class="switch"><input type="checkbox" id="automationToggle"><span></span></label>
           </div>
+          <div class="automation-fans">
+            <h3>เลือกพัดลมที่ต้องการให้ทำงานอัตโนมัติ</h3>
+            <p class="hint-text">เลือกได้มากกว่าหนึ่งตัว พัดลมที่ไม่เลือกจะไม่ถูกสั่งงานโดยระบบอัตโนมัติ</p>
+            <label class="automation-fan-option"><input type="checkbox" id="autoFan4" value="4" checked> พัดลมห้องนั่งเล่น</label>
+            <label class="automation-fan-option"><input type="checkbox" id="autoFan5" value="5" checked> พัดลมห้องนอน</label>
+            <label class="automation-fan-option"><input type="checkbox" id="autoFan6" value="6" checked> พัดลมห้องครัว</label>
+          </div>
           <div class="automation-settings"><label
               class="field threshold-field"><span>อุณหภูมิที่ต้องการให้ระบบเริ่มทำงาน (°C)</span><input type="number"
                 id="targetTemperature" min="10" max="50" value="30"></label><button class="primary-btn"
