@@ -236,7 +236,10 @@
     }
   }
 
-  // Mobile navigation
+  // ==============================
+  // MOBILE NAVIGATION
+  // ==============================
+
   const mobileNav = $("mobileBottomNav");
 
   if (mobileNav) {
@@ -535,7 +538,9 @@
     parsed.hash = "";
 
     if (!["wss:", "ws:"].includes(parsed.protocol)) {
-      throw new Error("Broker URL ต้องขึ้นต้นด้วย wss:// หรือ ws://");
+      throw new Error(
+        "Broker URL ต้องขึ้นต้นด้วย wss:// หรือ ws://"
+      );
     }
 
     return parsed.toString();
@@ -664,19 +669,33 @@
             const data = JSON.parse(message.toString());
 
             if (topic === TOPICS.schedule) {
-              if (Array.isArray(data) && data.length <= 20 &&
-                  data.every(s => s && typeof s.time === "string" &&
-                    /^([01][0-9]|2[0-3]):[0-5][0-9]$/.test(s.time) &&
-                    Number.isInteger(s.device) && s.device >= 0 && s.device < 7 &&
-                    ["true", "false"].includes(s.action))) {
+              if (
+                Array.isArray(data) &&
+                data.length <= 20 &&
+                data.every(s =>
+                  s &&
+                  typeof s.time === "string" &&
+                  /^([01][0-9]|2[0-3]):[0-5][0-9]$/.test(s.time) &&
+                  Number.isInteger(s.device) &&
+                  s.device >= 0 &&
+                  s.device < 7 &&
+                  ["true", "false"].includes(s.action)
+                )
+              ) {
                 schedules = data;
+
                 try {
-                  localStorage.setItem("lumoraSchedules", JSON.stringify(schedules));
+                  localStorage.setItem(
+                    "lumoraSchedules",
+                    JSON.stringify(schedules)
+                  );
                 } catch (error) {
                   console.warn("Cannot save schedule", error);
                 }
+
                 renderSchedules();
               }
+
               return;
             }
 
@@ -727,7 +746,10 @@
             }
 
           } catch (error) {
-            console.error("อ่านข้อมูล MQTT ไม่สำเร็จ:", error);
+            console.error(
+              "อ่านข้อมูล MQTT ไม่สำเร็จ:",
+              error
+            );
           }
         });
 
@@ -954,21 +976,31 @@
       return;
     }
 
+    const payload = JSON.stringify(schedules);
+
+    console.log(
+      "[SCHEDULE] Publishing",
+      TOPICS.schedule,
+      payload
+    );
+
     client.publish(
       TOPICS.schedule,
-      JSON.stringify(schedules),
-      {
-        qos: 1,
-        retain: true
-      },
+      payload,
+      { qos: 1, retain: true },
       error => {
         if (error) {
-          console.error("Schedule MQTT:", error);
+          console.error("[SCHEDULE] Publish failed:", error);
           toast("ส่งตารางเวลาไม่สำเร็จ");
           return;
         }
 
-        toast("ส่งตารางเวลาไปยัง MQTT แล้ว");
+        console.log(
+          "[SCHEDULE] Broker acknowledged",
+          payload
+        );
+
+        toast("ส่งตารางเวลาไปยัง MQTT แล้ว (รอบอร์ดยืนยัน)");
       }
     );
   }
