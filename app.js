@@ -97,7 +97,7 @@
         ">": "&gt;",
         '"': "&quot;",
         "'": "&#39;"
-      }[c])
+      })[c]
     );
   }
 
@@ -641,7 +641,7 @@
           }
 
           client.subscribe(
-            [TOPICS.sensor, TOPICS.status],
+            [TOPICS.sensor, TOPICS.status, TOPICS.schedule],
             err => {
               if (err) {
                 console.error(err);
@@ -662,6 +662,23 @@
         client.on("message", (topic, message) => {
           try {
             const data = JSON.parse(message.toString());
+
+            if (topic === TOPICS.schedule) {
+              if (Array.isArray(data) && data.length <= 20 &&
+                  data.every(s => s && typeof s.time === "string" &&
+                    /^([01][0-9]|2[0-3]):[0-5][0-9]$/.test(s.time) &&
+                    Number.isInteger(s.device) && s.device >= 0 && s.device < 7 &&
+                    ["true", "false"].includes(s.action))) {
+                schedules = data;
+                try {
+                  localStorage.setItem("lumoraSchedules", JSON.stringify(schedules));
+                } catch (error) {
+                  console.warn("Cannot save schedule", error);
+                }
+                renderSchedules();
+              }
+              return;
+            }
 
             if (topic === TOPICS.sensor) {
               const temp = Number(data.temp);
